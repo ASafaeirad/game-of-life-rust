@@ -153,6 +153,21 @@ impl World {
         }
         neighbors
     }
+
+    fn count_live_neighbors(&self, x: usize, y: usize) -> u8 {
+        self.get_neighbor_cells_for(x, y)
+            .iter()
+            .map(|cell| cell.parse_state())
+            .sum()
+    }
+
+    pub fn next_gen(&mut self) {
+        let snapshot = self.clone();
+        for cell in self {
+            let live_neighbors = snapshot.count_live_neighbors(cell.x, cell.y);
+            cell.set_next_state(live_neighbors);
+        }
+    }
 }
 
 impl Display for World {

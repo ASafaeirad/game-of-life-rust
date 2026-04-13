@@ -23,7 +23,7 @@ fn main() {
     let mut world = World::from_string(content);
 
     for g in 0..=config.generation {
-        calculate_next_generation(&mut world);
+        world.next_gen();
         thread::sleep(Duration::from_millis(2000 / config.speed as u64));
         clear_screen();
         println!("Generation: {}", g);
@@ -33,20 +33,4 @@ fn main() {
 
 fn clear_screen() {
     print!("\x1B[2J\x1B[1;1H");
-}
-
-fn count_live_neighbors(world: &World, x: usize, y: usize) -> u8 {
-    world
-        .get_neighbor_cells_for(x, y)
-        .iter()
-        .map(|cell| cell.parse_state())
-        .sum()
-}
-
-fn calculate_next_generation(world: &mut World) {
-    let snapshot = world.clone();
-    for cell in world {
-        let live_neighbors = count_live_neighbors(&snapshot, cell.x, cell.y);
-        cell.set_next_state(live_neighbors);
-    }
 }
