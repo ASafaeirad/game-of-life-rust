@@ -3,6 +3,7 @@ use std::env::Args;
 pub struct Config {
     pub generation: u32,
     pub speed: u32,
+    pub path: String,
 }
 
 impl Config {
@@ -10,6 +11,7 @@ impl Config {
         let mut config = Self {
             generation: 100,
             speed: 1,
+            path: String::new(),
         };
 
         args.skip(1)
@@ -27,6 +29,7 @@ impl Config {
                         config.generation = value.parse().unwrap_or(config.generation)
                     }
                     "-s" | "--speed" => config.speed = value.parse().unwrap_or(config.speed),
+                    "-f" | "--file" => config.path = value.clone(),
                     _ => {}
                 }
             });

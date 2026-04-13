@@ -1,3 +1,5 @@
+use std::fs;
+use std::process::exit;
 use std::time::Duration;
 use std::{env, thread};
 
@@ -10,20 +12,17 @@ fn main() {
     clear_screen();
 
     let config = Config::from_args(env::args());
+    let path = config.path;
 
-    let mut world = World::new(vec![
-        vec![0, 0, 0, 0, 0, 0, 0, 0, 0],
-        vec![0, 0, 0, 0, 0, 0, 0, 0, 0],
-        vec![0, 0, 0, 0, 0, 0, 0, 0, 0],
-        vec![0, 0, 0, 0, 0, 0, 0, 0, 0],
-        vec![0, 0, 0, 0, 1, 0, 0, 0, 0],
-        vec![0, 0, 0, 0, 1, 0, 1, 0, 0],
-        vec![0, 0, 0, 0, 1, 1, 0, 0, 0],
-        vec![0, 0, 0, 0, 0, 0, 0, 0, 0],
-        vec![0, 0, 0, 0, 0, 0, 0, 0, 0],
-    ]);
+    if fs::metadata(&path).is_err() {
+        println!("File \"{}\" not found. Please use -f <file_path>", path);
+        exit(1);
+    }
 
-    for g in 0..config.generation {
+    let content = fs::read_to_string(path).expect("Failed to read file");
+    let mut world = World::from_string(content);
+
+    for g in 0..=config.generation {
         calculate_next_generation(&mut world);
         thread::sleep(Duration::from_millis(2000 / config.speed as u64));
         clear_screen();

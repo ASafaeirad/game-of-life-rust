@@ -1,6 +1,5 @@
-use std::fmt;
 use std::fmt::Display;
-use std::{iter, slice};
+use std::{fmt, iter, slice};
 
 #[derive(Clone)]
 pub enum CellState {
@@ -96,6 +95,21 @@ pub struct World {
 }
 
 impl World {
+    pub fn from_string(content: String) -> Self {
+        let grid_data = content
+            .lines()
+            .map(|line| line.trim())
+            .filter(|line| !line.is_empty())
+            .map(|line| {
+                line.chars()
+                    .map(|c| if c == '#' { 1 } else { 0 })
+                    .collect::<Vec<u8>>()
+            })
+            .collect::<Vec<Vec<u8>>>();
+
+        Self::new(grid_data)
+    }
+
     pub fn new(grid_data: Vec<Vec<u8>>) -> Self {
         let height = grid_data.len();
         let width = if height > 0 { grid_data[0].len() } else { 0 };
